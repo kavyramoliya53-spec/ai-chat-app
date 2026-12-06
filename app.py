@@ -1,4 +1,4 @@
-"""Task 4: AI Chat Application. Chalavo: python app.py"""
+"""Task 4: AI Chat Application. Run: python app.py"""
 import base64
 import io
 import json
@@ -10,12 +10,12 @@ from llm import chat, trim_history, LLMError
 
 PORT = 8000
 PAGE = Path(__file__).with_name("index.html")
-MAX_BODY = 20_000_000       # files sathe ni request
+MAX_BODY = 20_000_000       # max size of a request with files
 MAX_FILES = 4
-MAX_FILE_TEXT = 20_000      # darek file mathi AI ne moklata akshar
+MAX_FILE_TEXT = 20_000      # max characters sent to the AI from each file
 IMAGE_URL = re.compile(r"data:image/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+")
 
-# darek jawab nu format nakki karva mate (system message ma umeray chhe)
+# fixes the format of every answer (added to the system message)
 FORMAT_RULES = """Formatting rules:
 - Answer step by step in clear, simple language.
 - Use a short heading for each section and numbered steps or bullet points.
@@ -25,7 +25,7 @@ FORMAT_RULES = """Formatting rules:
 
 
 def pdf_text(data):
-    """PDF mathi text kadhe. pypdf na hoy athva PDF kharab hoy to None."""
+    """Extract text from a PDF. Returns None if pypdf is missing or the PDF is broken."""
     try:
         from pypdf import PdfReader
         reader = PdfReader(io.BytesIO(base64.b64decode(data.split(",", 1)[1])))
@@ -40,7 +40,7 @@ def pdf_text(data):
 
 
 def with_files(message, files):
-    """Chhella message ma file nu text ane images jode."""
+    """Add file text and images to the last message."""
     text, images = message["content"], []
     for f in files[:MAX_FILES]:
         name = str(f.get("name", "file"))[:200]
@@ -64,7 +64,7 @@ def with_files(message, files):
 
 
 def build_messages(payload):
-    """Browser no data check kari ne LLM mate messages banave."""
+    """Validate the browser data and build the messages for the LLM."""
     messages = [{"role": "system", "content": "You are a helpful assistant.\n\n" + FORMAT_RULES}]
     files = []
     for m in payload["history"]:
@@ -108,7 +108,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.local_only() or self.path != "/chat" \
                 or self.headers.get("Content-Type") != "application/json":
-            return self.send(403, {"error": "Request allowed nathi."})
+            return self.send(403, {"error": "Request not allowed."})
         try:
             length = int(self.headers.get("Content-Length", 0))
             if not 0 < length <= MAX_BODY:
@@ -116,7 +116,7 @@ class Handler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length))
             messages = build_messages(payload)
         except (ValueError, KeyError, TypeError, AttributeError, IndexError):
-            return self.send(400, {"error": "Message khali, bahu lambo, athva khoto chhe."})
+            return self.send(400, {"error": "Message is empty, too long, or invalid."})
         try:
             self.send(200, chat(messages, temperature=0.7, max_tokens=2048))
         except LLMError as e:
@@ -124,8 +124,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"Browser ma kholo: http://127.0.0.1:{PORT}  (band karva Ctrl+C)")
+    print(f"Open in your browser: http://127.0.0.1:{PORT}  (press Ctrl+C to stop)")
     try:
         ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
     except KeyboardInterrupt:
-        print("\nBandh.")
+        print("\nStopped.")

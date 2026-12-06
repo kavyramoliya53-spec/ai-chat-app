@@ -338,7 +338,7 @@
       }
     }
 
-    /* scrollbar: window ni jamni dhar par, chat vachche j rahe */
+    /* scrollbar: on the right edge of the window, chat stays in the middle */
     main {
       max-width: none;
       margin: 0;
@@ -402,7 +402,7 @@
       }
     }
 
-    /* black theme ane sidebar */
+    /* black theme and sidebar */
     :root {
       color-scheme: dark
     }
@@ -793,7 +793,7 @@
       font-size: 13px
     }
 
-    /* copy buttons, niche java nu button, toast */
+    /* copy buttons, scroll-down button, toast */
     .assistant .copy {
       background: none;
       color: #8f8f8f;
@@ -916,7 +916,7 @@
       }
     }
 
-    /* plus button ane files */
+    /* plus button and files */
     #form {
       flex-direction: column;
       align-items: stretch;
@@ -1086,7 +1086,7 @@
       <button id="new" type="button"><svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 5v14M5 12h14" />
         </svg>New chat</button>
-      <input id="search" type="search" placeholder="find chat..." aria-label="find chat">
+      <input id="search" type="search" placeholder="Find chat..." aria-label="Find chat">
       <div id="list"></div>
       <div class="tools">
         <button id="export" type="button"><svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1102,16 +1102,16 @@
         <h1>AI Chat</h1><span></span>
       </header>
       <div id="chat"></div>
-      <div class="anchor"><button id="down" class="hide" type="button" aria-label="scroll down">&#8595;</button></div>
+      <div class="anchor"><button id="down" class="hide" type="button" aria-label="Scroll down">&#8595;</button></div>
       <form id="form">
         <div id="pending" aria-live="polite"></div>
         <div class="bar">
-          <button id="plus" type="button" aria-label="add image or file" title="add image or file"><svg
+          <button id="plus" type="button" aria-label="Add image or file" title="Add image or file"><svg
               viewBox="0 0 24 24">
               <path d="M12 5v14M5 12h14" />
             </svg></button>
-          <textarea id="input" rows="1" maxlength="8000" aria-label="Message" placeholder="Write Message..."
-            title="Enter = send, Shift+Enter = navi line"></textarea>
+          <textarea id="input" rows="1" maxlength="8000" aria-label="Message" placeholder="Write a message..."
+            title="Enter = send, Shift+Enter = new line"></textarea>
           <button id="send">Send</button>
         </div>
         <input id="picker" type="file" multiple hidden>
@@ -1125,20 +1125,20 @@
     const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
     const save = (k, v) => {
       try { localStorage.setItem(k, JSON.stringify(v)) }
-      catch {  // browser storage bharai jay to files no data chhodi ne chat saachvo
+      catch {  // if browser storage is full, keep the chat but drop the file data
         try { localStorage.setItem(k, JSON.stringify(v, (key, val) => key === "data" ? undefined : val)) } catch { }
       }
     };
-    // badhi chats: [{id, title, messages}]
+    // all chats: [{id, title, messages}]
     let chats = load("chats", []), current = null, busy = false;
-    const old = load("history", []);  // junaa version ni chat saachvi levi
+    const old = load("history", []);  // keep the chat from the old version
     if (!chats.length && old.length) {
       chats = [{ id: Date.now(), title: old[0].content.slice(0, 40), messages: old }];
       save("chats", chats); save("history", []);
     }
     const blank = () => ({ id: Date.now(), title: "", messages: [] });
 
-    // Markdown ne saaf HTML ma badle. Pahela badhu escape thay chhe, etle surakshit chhe.
+    // Converts Markdown to clean HTML. Everything is escaped first, so it is safe.
     function inline(text) {
       return text.split(/(`[^`]+`)/).map((part, i) => i % 2
         ? `<code>${part.slice(1, -1)}</code>`
@@ -1238,7 +1238,7 @@
         x.type = "button";
         x.className = "remove";
         x.textContent = "\u00d7";
-        x.setAttribute("aria-label", "Kadhi nakho: " + file.name);
+        x.setAttribute("aria-label", "Remove: " + file.name);
         x.onclick = onRemove;
         card.append(x);
       }
@@ -1256,7 +1256,7 @@
       reader.readAsDataURL(blob);
     });
 
-    async function shrink(file) {  // moti image ne nani kare
+    async function shrink(file) {  // shrink large images
       const bmp = await createImageBitmap(file);
       const scale = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
       const canvas = document.createElement("canvas");
@@ -1278,11 +1278,11 @@
 
     async function addFiles(list) {
       for (const file of [...list]) {
-        if (pending.length + loading >= MAX_FILES) { add("error", `Ek message ma vadhu ma vadhu ${MAX_FILES} file.`); break; }
-        if (file.size > MAX_SIZE) { add("error", file.name + ": file 15 MB thi moti chhe."); continue; }
+        if (pending.length + loading >= MAX_FILES) { add("error", `You can attach at most ${MAX_FILES} files per message.`); break; }
+        if (file.size > MAX_SIZE) { add("error", file.name + ": file is larger than 15 MB."); continue; }
         loading++;
         try { pending.push(await readFile(file)); }
-        catch { add("error", file.name + ": file vanchi na shakai."); }
+        catch { add("error", file.name + ": could not read the file."); }
         loading--;
         drawPending();
       }
@@ -1297,13 +1297,13 @@
     document.ondragleave = e => { if (!e.relatedTarget) $("form").classList.remove("drag"); };
     document.ondrop = e => { if (hasFiles(e)) { e.preventDefault(); $("form").classList.remove("drag"); addFiles(e.dataTransfer.files); } };
 
-    // ChatGPT jevu typing animation. skip() thi aakho jawab turant dekhay.
+    // ChatGPT-like typing animation. skip() shows the whole answer immediately.
     let skip = null;
     function typeAnswer(div, text) {
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return Promise.resolve(show(div, "assistant", text));
       return new Promise(done => {
         const box = $("chat");
-        const step = Math.max(2, Math.ceil(text.length / 400));  // lambo jawab jaldi lakhay
+        const step = Math.max(2, Math.ceil(text.length / 400));  // long answers are typed faster
         let n = 0, timer;
         const finish = () => {
           clearTimeout(timer);
@@ -1313,7 +1313,7 @@
           done();
         };
         const draw = part => {
-          // user upar scroll kare to tene niche na khenchvo
+          // if the user scrolls up, don't pull them back down
           const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
           show(div, "assistant", part);
           if (atBottom) box.scrollTop = box.scrollHeight;
@@ -1322,7 +1322,7 @@
           n += step;
           if (n >= text.length) return finish();
           draw(text.slice(0, n));
-          timer = setTimeout(tick, 25);  // speed: nano number = jhadpi
+          timer = setTimeout(tick, 25);  // speed: smaller number = faster
         };
         skip = finish;
         div.classList.add("typing");
@@ -1344,19 +1344,19 @@
       button.className = "copy " + name;
       button.textContent = "Copy";
       button.onclick = async () => {
-        try { await navigator.clipboard.writeText(text); toast("\u2713 copy successfull"); }
-        catch { toast("Do not copy"); }
+        try { await navigator.clipboard.writeText(text); toast("\u2713 Copied successfully"); }
+        catch { toast("Could not copy"); }
       };
       return button;
     }
 
-    // jawab ane darek code block par Copy button
+    // Copy button on the answer and on every code block
     function addCopy(div, text) {
       div.querySelectorAll("pre").forEach(pre => pre.before(copyButton("code-copy", pre.textContent)));
       div.append(copyButton("answer-copy", text));
     }
 
-    // jawab aave tya sudhi nu process animation
+    // process animation until the answer arrives
     function thinking(div, hasFiles) {
       div.classList.add("thinking");
       div.innerHTML = '<div class="think-head" role="status"><i class="orb"></i><span class="shine">Thinking...</span><span class="think-time" aria-hidden="true">0s</span></div>' +
@@ -1377,7 +1377,7 @@
         async finish() {
           clearInterval(timer);
           mark(steps.length);
-          div.querySelector(".shine").textContent = "Preparing your answer...!";
+          div.querySelector(".shine").textContent = "Preparing your answer...";
           await new Promise(done => setTimeout(done, 500));
           div.classList.remove("thinking");
         }
@@ -1388,10 +1388,10 @@
       const box = document.createElement("div");
       box.id = "welcome";
       box.innerHTML = '<h2>How Can I Help You Today?</h2><p>Choose an option below, or type your question.</p><div class="cards"></div>';
-      [["Learn Something", "Explain Python step by step.", "Python sikhvani sharuaat step by step samjavo."],
-      ["Coding Help", "Explain JavaScript functions.", "JavaScript ma function kem banavvu te udaharan sathe samjavo."],
-      ["Interview Preparation", "Ask me React or any languege interview questions.", "React fresher interview mate 5 sawal ane jawab aapo."],
-      ["Writing", "- Write an email for an internship application.", "Internship mate ek tunko professional email lakhi aapo."]
+      [["Learn Something", "Explain Python step by step.", "Explain how to start learning Python, step by step."],
+      ["Coding Help", "Explain JavaScript functions.", "Explain how to create functions in JavaScript with examples."],
+      ["Interview Preparation", "Ask me React or any language interview questions.", "Give 5 React fresher interview questions with answers."],
+      ["Writing", "Write an email for an internship application.", "Write a short professional email for an internship application."]
       ].forEach(([title, detail, question], i) => {
         const card = document.createElement("button");
         card.type = "button";
@@ -1404,7 +1404,7 @@
     }
 
     function drawList() {
-      const sorted = [...chats].sort((a, b) => !!b.pinned - !!a.pinned);  // pin thayeli upar
+      const sorted = [...chats].sort((a, b) => !!b.pinned - !!a.pinned);  // pinned chats on top
       const query = $("search").value.trim().toLowerCase();
       const found = sorted.filter(c => c.title.toLowerCase().includes(query));
       const rows = found.map(chat => {
@@ -1429,7 +1429,7 @@
         row.append(title, more);
         return row;
       });
-      // "Pinned" ane "Recent" na heading
+      // "Pinned" and "Recent" headings
       let group;
       $("list").replaceChildren(...rows.flatMap((row, i) => {
         const name = found[i].pinned ? "Pinned" : "Recent";
@@ -1437,7 +1437,7 @@
         group = name;
         return [label(name), row];
       }));
-      if (!rows.length) $("list").append(label(query ? "Not find chats yet." : "No chats yet."));
+      if (!rows.length) $("list").append(label(query ? "No chats found." : "No chats yet."));
     }
 
     function label(text) {
@@ -1463,7 +1463,7 @@
     }
 
     function remove(chat) {
-      if (!confirm("Remove This Chats?")) return;
+      if (!confirm("Delete this chat?")) return;
       chats = chats.filter(c => c !== chat);
       save("chats", chats);
       if (chat === current) open(chats[0] || blank()); else drawList();
@@ -1500,7 +1500,7 @@
     function update() { save("chats", chats); drawList(); }
 
     function rename(chat) {
-      const name = prompt("Chat nu navu naam:", chat.title)?.trim();
+      const name = prompt("New chat name:", chat.title)?.trim();
       if (!name) return;
       chat.title = name.slice(0, 60);
       update();
@@ -1509,12 +1509,12 @@
     function pin(chat) { chat.pinned = !chat.pinned; update(); }
 
     const asText = chat => chat.title + "\n\n" +
-      chat.messages.map(m => (m.role === "user" ? "Tame: " : "AI: ") + (m.files ? "[" + m.files.map(f => f.name).join(", ") + "] " : "") + m.content).join("\n\n");
+      chat.messages.map(m => (m.role === "user" ? "You: " : "AI: ") + (m.files ? "[" + m.files.map(f => f.name).join(", ") + "] " : "") + m.content).join("\n\n");
 
     async function copy(chat) {
       try { await navigator.clipboard.writeText(asText(chat)); }
-      catch { return toast("Copy na thai shakyu"); }
-      toast("\u2713 Chat copy thai gai");
+      catch { return toast("Could not copy"); }
+      toast("\u2713 Chat copied");
     }
 
     function duplicate(chat) {
@@ -1565,7 +1565,7 @@
       grow();
       try {
         const recent = messages.slice(-20);
-        const latest = recent.findLast(m => m.files);  // fakt chhelli files no data moklo
+        const latest = recent.findLast(m => m.files);  // send file data only for the latest files
         const history = recent.map(m => ({
           role: m.role, content: m.content,
           ...(m.files && { files: m === latest ? m.files : m.files.map(f => ({ name: f.name })) })
@@ -1578,8 +1578,8 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error);
         chat.messages = [...messages, { role: "assistant", content: data.text }];
-        chat.title ||= (text || files[0].name).slice(0, 40);  // pahela sawal parthi title
-        chats = [chat, ...chats.filter(c => c !== chat)];  // navi vaat upar
+        chat.title ||= (text || files[0].name).slice(0, 40);  // title from the first question
+        chats = [chat, ...chats.filter(c => c !== chat)];  // newest chat on top
         save("chats", chats);
         drawList();
         await process.finish();
@@ -1611,7 +1611,7 @@
     $("export").onclick = () => current.messages.length ? download(current) : toast("This chat is empty!");
     $("menu").onclick = () => $("side").classList.toggle("open");
     $("chat").onclick = $("input").onfocus = () => $("side").classList.remove("open");
-    // lakhan pramane input box moto thay
+    // input box grows with the text
     function grow() {
       const box = $("input");
       box.style.height = "auto";

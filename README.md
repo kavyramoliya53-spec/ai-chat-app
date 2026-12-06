@@ -1,30 +1,30 @@
-# LLM API: Task 1 thi 4
+# LLM API: Task 1 to 4
 
 ## Setup
-1. Python 3.8+ joie. Koi package install karvani jarur nathi.
-2. https://console.groq.com/keys par free account banavi API key lo.
-3. `.env.example` ni copy karo, naam `.env` rakho, key paste karo.
-4. `python app.py` chalavo ane browser ma http://127.0.0.1:8000 kholo.
+1. Python 3.8+ is required. No packages need to be installed.
+2. Create a free account at https://console.groq.com/keys and get an API key.
+3. Copy `.env.example`, name the copy `.env`, and paste your key.
+4. Run `python app.py` and open http://127.0.0.1:8000 in your browser.
 
-(Mac/Linux par `python3` lakhvu pade.)
+(On Mac/Linux you may need to type `python3`.)
 
 ## Task 1: LLM APIs, Authentication, Environment Variables
 
-**LLM API etle shu?** LLM (Large Language Model) bija company na server par chale chhe. Tamaro program HTTP request thi messages mokle chhe, ane server JSON ma jawab aape chhe.
+**What is an LLM API?** The LLM (Large Language Model) runs on another company's server. Your program sends messages with an HTTP request, and the server replies with JSON.
 
 Flow: Python code -> POST /chat/completions -> LLM server -> JSON response
 
-**Authentication:** Server ne khabar padvi joie ke request kone mokli. Te mate API key header ma jay chhe:
+**Authentication:** The server needs to know who sent the request. For that, the API key goes in a header:
 `Authorization: Bearer YOUR_API_KEY`
 
-**Environment variables:** Code ni bahar rakheli settings. API key code ma kyarey na lakhvi, karan ke GitHub par push thay to koi pan vapri shake.
-- `.env` file ma key rakho
-- `.env` ne `.gitignore` ma mukho
-- Code ma `os.environ.get("GROQ_API_KEY")` thi vancho
+**Environment variables:** Settings kept outside the code. Never write the API key in the code, because if it is pushed to GitHub anyone can use it.
+- Keep the key in the `.env` file
+- Add `.env` to `.gitignore`
+- Read it in code with `os.environ.get("GROQ_API_KEY")`
 
-**Python thi connect:** `examples/task1_connect.py` juo. Run: `python examples/task1_connect.py`
+**Connect from Python:** See `examples/task1_connect.py`. Run: `python examples/task1_connect.py`
 
-SDK thi pan thay (`pip install openai python-dotenv`):
+It can also be done with an SDK (`pip install openai python-dotenv`):
 ```python
 import os
 from dotenv import load_dotenv
@@ -41,13 +41,13 @@ print(r.choices[0].message.content)
 
 ## Task 2: Conversations, Roles, Parameters, Tokens
 
-| Role | Kaam |
+| Role | Purpose |
 |---|---|
-| system | AI nu vartan ane rules nakki kare |
-| user | Tamaro sawal |
-| assistant | AI no aagalno jawab |
+| system | Sets the AI's behavior and rules |
+| user | Your question |
+| assistant | The AI's earlier answer |
 
-**Chat history:** API ne kai yaad nathi rehtu (stateless). Etle darek request ma juni history pachhi moklvi pade.
+**Chat history:** The API remembers nothing (it is stateless). So the old history must be sent again with every request.
 
 ```python
 messages = [
@@ -58,54 +58,54 @@ messages = [
 ]
 ```
 
-| Parameter | Arth |
+| Parameter | Meaning |
 |---|---|
-| temperature | Ochhu (0-0.3) = sthir jawab, vadhu (0.8+) = creative |
-| top_p | Ketla probable words mathi pasand karvu. temperature athva top_p, ek j badlo |
-| max_completion_tokens | Jawab ni max lambai (reasoning model ma reasoning tokens pan aama gany) |
-| reasoning_effort | gpt-oss model mate low / medium / high |
+| temperature | Low (0-0.3) = stable answers, high (0.8+) = creative |
+| top_p | How many of the most probable words to choose from. Change either temperature or top_p, not both |
+| max_completion_tokens | Maximum length of the answer (for reasoning models, reasoning tokens are counted too) |
+| reasoning_effort | low / medium / high for gpt-oss models |
 
-**Tokens:** Text na nana tukda. English ma 1 token lagbhag 4 characters. Gujarati ma sadharan rite vadhu tokens vapray.
+**Tokens:** Small pieces of text. In English, 1 token is roughly 4 characters.
 
-**Token bachavva:** juni history trim karo (`trim_history`), system prompt tunko rakho, max tokens set karo.
+**Saving tokens:** trim old history (`trim_history`), keep the system prompt short, set max tokens.
 
 Run: `python examples/task2_conversation.py`
 
 ## Task 3: Structured Responses, Error Handling, Cost
 
-**Structured response:** `response_format={"type": "json_object"}` vapro, prompt ma JSON no format lakho, ane response ne hamesha validate karo. (JSON Schema mode pan available chhe.)
+**Structured response:** Use `response_format={"type": "json_object"}`, describe the JSON format in the prompt, and always validate the response. (JSON Schema mode is also available.)
 
-| Error | Karan | Shu karvu |
+| Error | Cause | What to do |
 |---|---|---|
-| 400 | Khoti request | Parameters check karo |
-| 401 | Khoti API key | Key check karo, retry na karo |
-| 429 | Rate limit | Raah joi ne retry karo |
-| 5xx | Server problem | Backoff sathe retry (1s, 2s) |
-| Timeout / network | Internet | Timeout set karo, retry karo |
+| 400 | Bad request | Check the parameters |
+| 401 | Invalid API key | Check the key, do not retry |
+| 429 | Rate limit | Wait and retry |
+| 5xx | Server problem | Retry with backoff (1s, 2s) |
+| Timeout / network | Internet | Set a timeout, retry |
 
 **Cost formula:**
 `cost = (input_tokens x input_price + output_tokens x output_price) / 1,000,000`
 
 gpt-oss-20b: input $0.17, output $0.36 per 1M tokens (Groq model page, 5 Dec 2026).
-Dakhlo: 1000 input + 500 output = (170 + 180) / 1,000,000 = $0.00035
+Example: 1000 input + 500 output = (170 + 180) / 1,000,000 = $0.00035
 
-**Cost control:** nano/sasto model vapro, max tokens limit karo, history trim karo, usage log karo, provider dashboard ma limit juo.
-Free plan ma rate limits hoy chhe ane badlati rahe chhe; console ma check karo.
+**Cost control:** use a nano/cheap model, limit max tokens, trim history, log usage, check the limits in the provider dashboard.
+The free plan has rate limits that keep changing; check the console.
 
 Run: `python examples/task3_structured.py`
 
 ## Task 4: AI Chat Application
 
-| Requirement | Kya chhe |
+| Requirement | Where it is |
 |---|---|
 | User input | `index.html` form |
 | AI response | `app.py` -> `llm.chat()` |
-| History | Browser ma save thay, darek request sathe jay |
+| History | Saved in the browser, sent with every request |
 | Custom instructions | Settings panel -> system message |
 | Basic UI | `index.html` |
 
-Extra: temperature slider, New chat, token ane cost counter, error handling, retry.
+Extras: temperature slider, New chat, token and cost counter, error handling, retry.
 
 Files: `llm.py` (API logic), `app.py` (server), `index.html` (UI).
 
-Note: aa app tamara computer par local chalava mate chhe. Public deploy karta pahela login ane rate limiting umero.
+Note: this app is meant to run locally on your computer. Add login and rate limiting before deploying it publicly.
