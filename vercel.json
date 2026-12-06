@@ -1,0 +1,6 @@
+{
+  "rewrites": [{ "source": "/chat", "destination": "/api/chat" }],
+  "functions": {
+    "api/chat.py": { "maxDuration": 60, "includeFiles": "{app.py,llm.py}" }
+  }
+}
