@@ -1,6 +1,8 @@
 {
-  "rewrites": [{ "source": "/chat", "destination": "/api/chat" }],
   "functions": {
-    "api/chat.py": { "maxDuration": 60, "includeFiles": "{app.py,llm.py}" }
+    "api/*.py": {
+      "maxDuration": 60,
+      "includeFiles": "{accounts.py,backend.py,kv_store.py,llm.py,messages.py}"
+    }
   }
 }

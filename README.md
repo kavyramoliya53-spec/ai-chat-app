@@ -108,4 +108,19 @@ Extras: temperature slider, New chat, token and cost counter, error handling, re
 
 Files: `llm.py` (API logic), `app.py` (server), `index.html` (UI).
 
-Note: this app is meant to run locally on your computer. Add login and rate limiting before deploying it publicly.
+## Login, Sign up and File Upload
+
+**Login / Sign up:** The first screen is the login page. Create an account (username + password, min 8 characters) and your chats are saved to your account and synced to the server, so you see them on any device. Passwords are hashed (PBKDF2), login tokens are signed and expire after 7 days, and 5 wrong passwords lock the account for 5 minutes. A daily message limit per user is set with `DAILY_MESSAGE_LIMIT`.
+
+| Where | File |
+|---|---|
+| Login / Sign up page and sidebar "Log out" | `index.html` |
+| Accounts, hashing, tokens | `accounts.py` |
+| API routes (`/api/auth`, `/api/chats`, `/api/chat`) | `backend.py` |
+| Storage (local `data/store.json`, or Upstash Redis on Vercel) | `kv_store.py` |
+
+**File upload:** Click the **+** button next to the message box, choose **Upload document** (PDF, DOCX, TXT, CSV, MD, JSON) or **Upload image**. The file appears above the box. Write a description or question about it, press Send, and the answer is based on the file. If you write nothing, the AI summarizes the file. Reading files: `messages.py` (PDF with `pypdf`, DOCX with the standard library).
+
+Limits: 4 files per message, PDF/DOCX up to 3 MB, text is cut at 20,000 characters. Scanned (image-only) PDFs cannot be read. Images need a vision-capable model in `LLM_MODEL`.
+
+**Vercel:** connect an Upstash Redis database (Storage tab) and set `AUTH_SECRET`, `GROQ_API_KEY`, then redeploy. Locally nothing extra is needed.

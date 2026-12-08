@@ -1076,11 +1076,135 @@
         transition: none !important
       }
     }
+
+    /* ---------- login / sign up ---------- */
+    #layout[hidden], #auth[hidden] { display: none }
+    #auth { position: fixed; inset: 0; z-index: 50; display: flex; background: #000; overflow-y: auto }
+    .auth-art {
+      flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 24px; padding: 56px;
+      background: radial-gradient(620px 420px at 15% 10%, #2b2b2b 0, transparent 70%),
+        radial-gradient(520px 420px at 90% 95%, #1d1d1d 0, transparent 70%), #0a0a0a;
+      border-right: 1px solid #2a2a2a
+    }
+    .auth-art h2 { font-size: 34px; line-height: 1.2; margin: 0; max-width: 420px }
+    .auth-art ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; color: #b5b5b5 }
+    .auth-art li { display: flex; gap: 12px; align-items: center }
+    .auth-art li::before {
+      content: "\2713"; display: grid; place-items: center; flex-shrink: 0; width: 22px; height: 22px;
+      border-radius: 50%; background: #fff; color: #000; font-size: 12px; font-weight: 700
+    }
+    .auth-panel { flex: 1; display: grid; place-items: center; padding: 24px }
+    .auth-card { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 14px; animation: appear .35s ease }
+    .auth-card .brand.mobile { display: none }
+    .auth-card h2 { margin: 6px 0 0; font-size: 26px }
+    .auth-card .muted { margin: -6px 0 4px; color: #9a9a9a; font-size: 14px }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; background: #141414; border: 1px solid #2a2a2a; border-radius: 10px; padding: 4px; gap: 4px }
+    .tabs button { background: none; color: #9a9a9a; padding: 9px; border-radius: 7px }
+    .tabs button[aria-selected="true"] { background: #fff; color: #000; font-weight: 600 }
+    .field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #b5b5b5 }
+    .field input {
+      width: 100%; background: #171717; color: #ededed; border: 1px solid #2a2a2a; border-radius: 8px;
+      padding: 12px; font: inherit; font-size: 15px
+    }
+    .field input:focus { outline: none; border-color: #fff }
+    .field input.bad { border-color: #f87171 }
+    .field small { color: #777 }
+    .pw { position: relative }
+    .pw input { padding-right: 46px }
+    .pw button {
+      position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px;
+      padding: 0; display: grid; place-items: center; background: none; color: #9a9a9a
+    }
+    .pw button:hover { color: #fff }
+    .pw svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+    #strength { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #9a9a9a; margin-top: -4px }
+    #strength[hidden] { display: none }
+    #strength i { flex: 1; height: 4px; border-radius: 2px; background: #222; position: relative; overflow: hidden }
+    #strength i::after { content: ""; position: absolute; inset: 0; width: var(--w, 0%); background: var(--c, #f87171); transition: width .25s, background .25s }
+    #authErr { color: #f87171; font-size: 13px; background: #2a1212; border: 1px solid #5b2222; border-radius: 8px; padding: 9px 12px }
+    #authErr:empty { display: none }
+    .primary { width: 100%; padding: 13px; font-weight: 600; font-size: 15px; display: flex; justify-content: center; align-items: center; gap: 8px }
+    .spin { width: 16px; height: 16px; border: 2px solid #0003; border-top-color: #000; border-radius: 50%; animation: spin .7s linear infinite }
+    @keyframes spin { to { transform: rotate(360deg) } }
+    .switch { text-align: center; color: #9a9a9a; font-size: 14px; margin: 0 }
+    .switch button { background: none; color: #fff; padding: 0 2px; text-decoration: underline; font: inherit }
+    @media (max-width:860px) {
+      .auth-art { display: none }
+      .auth-card .brand.mobile { display: flex; margin-bottom: 8px }
+    }
+
+    /* user row in the sidebar */
+    .account { display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid #2a2a2a }
+    .account i {
+      width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; background: #fff; color: #000; display: grid;
+      place-items: center; font-style: normal; font-weight: 700; text-transform: uppercase
+    }
+    .account span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px }
+    .account button { background: #222; color: #fff; padding: 7px 12px; font-size: 13px }
+    .account button:hover { background: #333 }
+
+    /* attach menu (opens from the + button) */
+    .attach { position: relative; flex-shrink: 0 }
+    #plus[aria-expanded="true"] svg, #plus[aria-expanded="true"]:hover:not(:disabled) svg { transform: rotate(45deg) }
+    #plus[aria-expanded="true"] { background: #333 }
+    #attachMenu {
+      position: absolute; left: 0; bottom: calc(100% + 10px); z-index: 20; width: 260px; padding: 6px;
+      background: #141414; border: 1px solid #2a2a2a; border-radius: 14px; box-shadow: 0 10px 30px #000a;
+      display: flex; flex-direction: column; gap: 2px; animation: appear .15s ease; transform-origin: bottom left
+    }
+    #attachMenu[hidden] { display: none }
+    #attachMenu button {
+      display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: none;
+      color: #ededed; padding: 10px; border-radius: 10px
+    }
+    #attachMenu button:hover, #attachMenu button:focus-visible { background: #242424; outline: none }
+    #attachMenu svg { width: 22px; height: 22px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+    #attachMenu span { display: flex; flex-direction: column; font-size: 14px }
+    #attachMenu small { color: #8a8a8a; font-size: 12px; margin-top: 2px }
   </style>
 </head>
 
 <body>
-  <div id="layout">
+  <div id="auth" hidden>
+    <section class="auth-art" aria-hidden="true">
+      <div class="brand"><span>AI</span>AI Chat</div>
+      <h2>Your smart assistant, ready when you are.</h2>
+      <ul>
+        <li>Your chats are saved to your account</li>
+        <li>Upload PDF, Word, text files and images</li>
+        <li>Describe what you need and get answers from your file</li>
+      </ul>
+    </section>
+    <section class="auth-panel">
+      <form id="authForm" class="auth-card" novalidate>
+        <div class="brand mobile"><span>AI</span>AI Chat</div>
+        <div class="tabs" role="tablist">
+          <button type="button" id="tabLogin" role="tab" aria-selected="true">Log in</button>
+          <button type="button" id="tabSignup" role="tab" aria-selected="false">Sign up</button>
+        </div>
+        <h2 id="authTitle">Welcome back</h2>
+        <p id="authSub" class="muted">Log in to continue to your chats.</p>
+        <label class="field">Username
+          <input id="aUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="your_username">
+          <small id="userHint" hidden>3-20 characters: letters, numbers or underscore.</small>
+        </label>
+        <label class="field">Password
+          <div class="pw">
+            <input id="aPass" type="password" autocomplete="current-password" maxlength="128" placeholder="Your password">
+            <button type="button" id="showPw" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+        </label>
+        <div id="strength" hidden><i></i><span></span></div>
+        <label class="field" id="confirmRow" hidden>Confirm password
+          <input id="aPass2" type="password" autocomplete="new-password" maxlength="128" placeholder="Repeat your password">
+        </label>
+        <div id="authErr" role="alert"></div>
+        <button id="authBtn" class="primary" type="submit">Log in</button>
+        <p class="switch"><span id="switchText">New here?</span> <button type="button" id="switchBtn">Create an account</button></p>
+      </form>
+    </section>
+  </div>
+  <div id="layout" hidden>
     <aside id="side">
       <div class="brand"><span>AI</span>AI Chat</div>
       <button id="new" type="button"><svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1096,6 +1220,7 @@
             <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
           </svg>Delete all chats</button>
       </div>
+      <div class="account"><i id="avatar"></i><span id="uname"></span><button id="logout" type="button">Log out</button></div>
     </aside>
     <main>
       <header><button id="menu" type="button" aria-label="Chat history">&#9776;</button>
@@ -1106,15 +1231,22 @@
       <form id="form">
         <div id="pending" aria-live="polite"></div>
         <div class="bar">
-          <button id="plus" type="button" aria-label="Add image or file" title="Add image or file"><svg
-              viewBox="0 0 24 24">
-              <path d="M12 5v14M5 12h14" />
-            </svg></button>
+          <div class="attach">
+            <button id="plus" type="button" aria-label="Attach a file" title="Attach a file" aria-haspopup="menu"
+              aria-expanded="false"><svg viewBox="0 0 24 24">
+                <path d="M12 5v14M5 12h14" />
+              </svg></button>
+            <div id="attachMenu" role="menu" hidden>
+              <button type="button" role="menuitem" id="pickDoc"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>Upload document<small>PDF, Word (.docx), TXT, CSV</small></span></button>
+              <button type="button" role="menuitem" id="pickImg"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg><span>Upload image<small>PNG, JPG, WEBP</small></span></button>
+            </div>
+          </div>
           <textarea id="input" rows="1" maxlength="8000" aria-label="Message" placeholder="Write a message..."
             title="Enter = send, Shift+Enter = new line"></textarea>
           <button id="send">Send</button>
         </div>
-        <input id="picker" type="file" multiple hidden>
+        <input id="pickerDoc" type="file" accept=".pdf,.docx,.doc,.txt,.md,.csv,.json,.rtf,application/pdf" multiple hidden>
+        <input id="pickerImg" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
       </form>
     </main>
   </div>
@@ -1129,13 +1261,9 @@
         try { localStorage.setItem(k, JSON.stringify(v, (key, val) => key === "data" ? undefined : val)) } catch { }
       }
     };
-    // all chats: [{id, title, messages}]
-    let chats = load("chats", []), current = null, busy = false;
-    const old = load("history", []);  // keep the chat from the old version
-    if (!chats.length && old.length) {
-      chats = [{ id: Date.now(), title: old[0].content.slice(0, 40), messages: old }];
-      save("chats", chats); save("history", []);
-    }
+    // all chats: [{id, title, messages}]. They belong to the logged-in user and are synced to the server.
+    let chats = [], current = null, busy = false, user = null, token = null, rev = 0, syncTimer;
+    const chatKey = () => "chats:" + user;
     const blank = () => ({ id: Date.now(), title: "", messages: [] });
 
     // Converts Markdown to clean HTML. Everything is escaped first, so it is safe.
@@ -1246,6 +1374,7 @@
     }
 
     function drawPending() {
+      $("input").placeholder = pending.length ? "Describe what you want to know about this file..." : "Write a message...";
       $("pending").replaceChildren(...pending.map(f => fileCard(f, () => { pending = pending.filter(p => p !== f); drawPending(); })));
     }
 
@@ -1271,7 +1400,8 @@
     async function readFile(file) {
       const name = file.name || "image.png";
       if (/^image\/(png|jpe?g|webp|gif)$/.test(file.type)) return { name, kind: "image", data: await shrink(file) };
-      if (/\.pdf$/i.test(name)) return file.size <= MAX_PDF ? { name, kind: "pdf", data: await dataURL(file) } : { name, kind: "other" };
+      if (/\.pdf$/i.test(name)) return { name, kind: "pdf", data: await dataURL(file) };
+      if (/\.docx$/i.test(name)) return { name, kind: "docx", data: await dataURL(file) };
       const text = await file.slice(0, MAX_TEXT * 4).text();
       return /[\u0000\ufffd]/.test(text.slice(0, 2000)) ? { name, kind: "other" } : { name, kind: "text", data: text.slice(0, MAX_TEXT) };
     }
@@ -1280,6 +1410,8 @@
       for (const file of [...list]) {
         if (pending.length + loading >= MAX_FILES) { add("error", `You can attach at most ${MAX_FILES} files per message.`); break; }
         if (file.size > MAX_SIZE) { add("error", file.name + ": file is larger than 15 MB."); continue; }
+        if (/\.doc$/i.test(file.name)) { add("error", file.name + ": old .doc files are not supported. Save it as .docx or PDF."); continue; }
+        if (/\.(pdf|docx)$/i.test(file.name) && file.size > MAX_PDF) { add("error", file.name + ": PDF and Word files can be up to 3 MB."); continue; }
         loading++;
         try { pending.push(await readFile(file)); }
         catch { add("error", file.name + ": could not read the file."); }
@@ -1289,8 +1421,20 @@
       $("input").focus();
     }
 
-    $("plus").onclick = () => $("picker").click();
-    $("picker").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+    // + button: opens a small menu (Document / Image), like ChatGPT and Claude
+    function closeAttach() { $("attachMenu").hidden = true; $("plus").setAttribute("aria-expanded", "false"); }
+    $("plus").onclick = e => {
+      e.stopPropagation();
+      const opening = $("attachMenu").hidden;
+      $("attachMenu").hidden = !opening;
+      $("plus").setAttribute("aria-expanded", String(opening));
+      if (opening) $("pickDoc").focus();
+    };
+    $("pickDoc").onclick = () => { closeAttach(); $("pickerDoc").click(); };
+    $("pickImg").onclick = () => { closeAttach(); $("pickerImg").click(); };
+    for (const id of ["pickerDoc", "pickerImg"]) $(id).onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+    document.addEventListener("click", e => { if (!$("attachMenu").contains(e.target)) closeAttach(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("attachMenu").hidden) { closeAttach(); $("plus").focus(); } });
     $("input").onpaste = e => { if (e.clipboardData.files.length) { e.preventDefault(); addFiles(e.clipboardData.files); } };
     const hasFiles = e => e.dataTransfer.types.includes("Files");
     document.ondragover = e => { if (hasFiles(e)) { e.preventDefault(); $("form").classList.add("drag"); } };
@@ -1465,7 +1609,7 @@
     function remove(chat) {
       if (!confirm("Delete this chat?")) return;
       chats = chats.filter(c => c !== chat);
-      save("chats", chats);
+      saveChats();
       if (chat === current) open(chats[0] || blank()); else drawList();
     }
 
@@ -1497,7 +1641,7 @@
       box.style.top = Math.max(8, Math.min(y, innerHeight - box.offsetHeight - 8)) + "px";
     }
 
-    function update() { save("chats", chats); drawList(); }
+    function update() { saveChats(); drawList(); }
 
     function rename(chat) {
       const name = prompt("New chat name:", chat.title)?.trim();
@@ -1520,7 +1664,7 @@
     function duplicate(chat) {
       const clone = { ...structuredClone(chat), id: Date.now(), title: chat.title + " (copy)", pinned: false };
       chats.unshift(clone);
-      save("chats", chats);
+      saveChats();
       open(clone);
     }
 
@@ -1535,7 +1679,7 @@
     function removeAll() {
       if (!confirm("Delete all chats?")) return;
       chats = [];
-      save("chats", chats);
+      saveChats();
       open(blank());
     }
 
@@ -1544,7 +1688,7 @@
     window.addEventListener("resize", closeMenu);
     $("list").addEventListener("scroll", closeMenu);
 
-    function setBusy(v) { closeMenu(); busy = v; $("plus").disabled = $("send").disabled = $("new").disabled = $("clear").disabled = $("export").disabled = v; drawList(); }
+    function setBusy(v) { closeMenu(); closeAttach(); busy = v; $("plus").disabled = $("send").disabled = $("new").disabled = $("clear").disabled = $("export").disabled = v; drawList(); }
 
     $("form").onsubmit = async e => {
       e.preventDefault();
@@ -1570,17 +1714,20 @@
           role: m.role, content: m.content,
           ...(m.files && { files: m === latest ? m.files : m.files.map(f => ({ name: f.name })) })
         }));
-        const res = await fetch("/chat", {
+        const res = await fetch("/api/chat", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
           body: JSON.stringify({ history })
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error);
+        const data = await res.json().catch(() => ({ error: "Server error. Please try again." }));
+        if (!res.ok) {
+          if (res.status === 401) setTimeout(() => logout("Your session expired. Please log in again.", true), 0);
+          throw new Error(data.error);
+        }
         chat.messages = [...messages, { role: "assistant", content: data.text }];
         chat.title ||= (text || files[0].name).slice(0, 40);  // title from the first question
         chats = [chat, ...chats.filter(c => c !== chat)];  // newest chat on top
-        save("chats", chats);
+        saveChats();
         drawList();
         await process.finish();
         $("send").disabled = false;
@@ -1624,7 +1771,171 @@
     $("input").oninput = grow;
     $("chat").onscroll = updateDown;
     $("down").onclick = () => $("chat").scrollTo({ top: $("chat").scrollHeight, behavior: "smooth" });
-    open(chats[0] || blank());
+
+    // ---------- save chats: browser cache + sync to the server ----------
+    function saveChats() {
+      if (!user) return;
+      save(chatKey(), chats);
+      localStorage.setItem("dirty:" + user, "1");  // not yet on the server
+      rev++;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(sync, 800);
+    }
+
+    async function sync() {
+      if (!user || !token) return;
+      clearTimeout(syncTimer);
+      const who = user, mine = rev;
+      try {
+        // file contents are not sent to the server, only names
+        const res = await fetch("/api/chats", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+          body: JSON.stringify({ chats }, (k, v) => k === "data" ? undefined : v)
+        });
+        if (res.status === 401) return logout("Your session expired. Please log in again.", true);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (mine === rev) localStorage.removeItem("dirty:" + who);
+        if (data.dropped) toast("Oldest chats were not synced (storage limit).");
+      } catch { /* offline: stays in the browser cache and syncs next time */ }
+    }
+
+    // ---------- login / sign up ----------
+    let mode = "login";
+    const authErr = msg => { $("authErr").textContent = msg || ""; };
+
+    function setMode(m) {
+      mode = m;
+      const signup = m === "signup";
+      $("tabLogin").setAttribute("aria-selected", String(!signup));
+      $("tabSignup").setAttribute("aria-selected", String(signup));
+      $("authTitle").textContent = signup ? "Create your account" : "Welcome back";
+      $("authSub").textContent = signup ? "Sign up to save your chats and upload files." : "Log in to continue to your chats.";
+      $("authBtn").textContent = signup ? "Create account" : "Log in";
+      $("switchText").textContent = signup ? "Already have an account?" : "New here?";
+      $("switchBtn").textContent = signup ? "Log in" : "Create an account";
+      $("confirmRow").hidden = $("strength").hidden = $("userHint").hidden = !signup;
+      $("aPass").autocomplete = signup ? "new-password" : "current-password";
+      $("aPass").placeholder = signup ? "At least 8 characters" : "Your password";
+      for (const id of ["aUser", "aPass", "aPass2"]) $(id).classList.remove("bad");
+      authErr("");
+      if (signup) strength();
+    }
+
+    function strength() {
+      const p = $("aPass").value;
+      let score = 0;
+      if (p.length >= 8) score++;
+      if (p.length >= 12) score++;
+      if (/[a-z]/.test(p) && /[A-Z]/.test(p)) score++;
+      if (/\d/.test(p) && /[^A-Za-z0-9]/.test(p)) score++;
+      if (!p) score = 0;
+      const [word, color] = [["Enter a password", "#f87171"], ["Weak", "#f87171"], ["Okay", "#fbbf24"], ["Good", "#a3e635"], ["Strong", "#4ade80"]][score];
+      const bar = $("strength").querySelector("i");
+      bar.style.setProperty("--w", score * 25 + "%");
+      bar.style.setProperty("--c", color);
+      $("strength").querySelector("span").textContent = word;
+    }
+
+    function validate() {
+      const u = $("aUser").value.trim(), p = $("aPass").value;
+      const bad = (id, msg) => { $(id).classList.add("bad"); $(id).focus(); return msg; };
+      for (const id of ["aUser", "aPass", "aPass2"]) $(id).classList.remove("bad");
+      if (!/^[a-z0-9_]{3,20}$/i.test(u)) return bad("aUser", "Username must be 3-20 characters: letters, numbers or underscore.");
+      if (mode === "login") return p ? "" : bad("aPass", "Please enter your password.");
+      if (p.length < 8) return bad("aPass", "Password must be at least 8 characters.");
+      if (p.toLowerCase() === u.toLowerCase()) return bad("aPass", "Password must be different from the username.");
+      if (p !== $("aPass2").value) return bad("aPass2", "Passwords do not match.");
+      return "";
+    }
+
+    function authBusy(v) {
+      $("authBtn").disabled = v;
+      $("authBtn").innerHTML = v ? '<i class="spin"></i>Please wait...' : "";
+      if (!v) $("authBtn").textContent = mode === "signup" ? "Create account" : "Log in";
+    }
+
+    $("authForm").onsubmit = async e => {
+      e.preventDefault();
+      const error = validate();
+      if (error) return authErr(error);
+      authErr("");
+      authBusy(true);
+      try {
+        const res = await fetch("/api/auth", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: mode, username: $("aUser").value.trim(), password: $("aPass").value })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+        localStorage.setItem("auth", JSON.stringify({ token: data.token, user: data.user }));
+        $("aPass").value = $("aPass2").value = "";
+        await enterApp(data.token, data.user);
+      } catch (err) {
+        authErr(err instanceof TypeError ? "Could not reach the server. Check your connection." : err.message);
+      }
+      authBusy(false);
+    };
+    $("tabLogin").onclick = () => setMode("login");
+    $("tabSignup").onclick = () => setMode("signup");
+    $("switchBtn").onclick = () => setMode(mode === "login" ? "signup" : "login");
+    $("aPass").oninput = () => { if (mode === "signup") strength(); };
+    $("showPw").onclick = () => {
+      const show = $("aPass").type === "password";
+      for (const id of ["aPass", "aPass2"]) $(id).type = show ? "text" : "password";
+      $("showPw").setAttribute("aria-label", show ? "Hide password" : "Show password");
+      $("showPw").title = show ? "Hide password" : "Show password";
+    };
+
+    function showAuth(message) {
+      $("layout").hidden = true;
+      $("auth").hidden = false;
+      setMode("login");
+      authErr(message);
+      $("aUser").focus();
+    }
+
+    async function enterApp(newToken, name) {
+      token = newToken; user = name;
+      let server = null;
+      try {
+        const res = await fetch("/api/chats", { headers: { Authorization: "Bearer " + token } });
+        if (res.status === 401) return logout("Your session expired. Please log in again.", true);
+        if (res.ok) server = (await res.json()).chats;
+      } catch { /* offline: use the browser cache */ }
+      const local = load(chatKey(), null);
+      const unsynced = localStorage.getItem("dirty:" + user) === "1" && local;
+      chats = unsynced ? local : server ?? local ?? [];
+      if (!chats.length) {  // chats made before accounts existed go to the first account
+        const before = load("chats", []);
+        if (before.length) { chats = before; localStorage.removeItem("chats"); saveChats(); }
+      }
+      $("uname").textContent = user;
+      $("avatar").textContent = user[0];
+      $("auth").hidden = true;
+      $("layout").hidden = false;
+      open(chats[0] || blank());
+      if (unsynced) sync();
+    }
+
+    async function logout(message, skipSync) {
+      if (user && !skipSync) await sync();
+      if (user && localStorage.getItem("dirty:" + user) !== "1") localStorage.removeItem(chatKey());  // saved on the server
+      localStorage.removeItem("auth");
+      clearTimeout(syncTimer);
+      user = token = current = null; chats = [];
+      pending = []; drawPending();
+      $("chat").replaceChildren();
+      $("input").value = ""; $("search").value = "";
+      $("side").classList.remove("open");
+      showAuth(typeof message === "string" ? message : "");
+    }
+    $("logout").onclick = () => { if (!busy) logout(); };
+
+    const saved = load("auth", null);
+    if (saved?.token && saved?.user) enterApp(saved.token, saved.user); else showAuth();
   </script>
 </body>
 
